@@ -68,16 +68,9 @@
         box-shadow: 0 10px 20px rgba(0,0,0,.3);
       }
 
-      /* ---------- Watermark (pages 1–7 only) ---------- */
-      .watermark { pointer-events: none; position: fixed; inset: 0; z-index: 40; overflow: hidden; }
-      .watermark .sheet {
-        position: absolute; inset: -8rem; display: flex; flex-wrap: wrap; align-content: flex-start;
-        column-gap: 3rem; row-gap: 5rem; transform: rotate(-22deg);
-      }
-      .watermark span {
-        white-space: nowrap; font-size: 0.875rem; font-weight: 900; letter-spacing: 0.2em;
-        color: rgba(91, 100, 116, 0.13);
-      }
+      /* ---------- Completed state: only the Done screen, ever ---------- */
+      html.completed #booklet, html.completed #copyPage { display: none !important; }
+      html.completed #donePage { display: flex !important; }
 
       /* ---------- Type & shared pieces ---------- */
       .page-title { font-size: 1.875rem; font-weight: 900; line-height: 1.15; margin: 0; }
@@ -242,13 +235,21 @@
 
       [hidden] { display: none !important; }
     </style>
+    <script>
+      /* If this phone already finished the contract, land on the Done
+         screen only — never back in the booklet. The flag holds no
+         contract data, only the fact that it was completed. */
+      try {
+        if (window.localStorage.getItem("contractDone") === "1") {
+          document.documentElement.classList.add("completed");
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
 
     <!-- ================= BOOKLET (pages 1–7) ================= -->
     <div id="booklet" class="booklet capture-guard">
-      <div class="watermark" aria-hidden="true"><div class="sheet" id="wmSheet"></div></div>
-
       <header class="book-head wrap pt-safe">
         <div class="row">
           <p class="brand">24/7 CAR RENTAL</p>
@@ -587,7 +588,9 @@
         var EXAMPLE_CARD_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="880" height="552" viewBox="0 0 880 552"><rect x="2" y="2" width="876" height="548" rx="30" fill="#ffffff" stroke="#b9c4d6" stroke-width="4"/><clipPath id="cardClip"><rect x="2" y="2" width="876" height="548" rx="30"/></clipPath><g clip-path="url(#cardClip)"><rect x="0" y="0" width="880" height="118" fill="#123a7d"/><text x="440" y="330" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="150" font-weight="bold" fill="#b3261e" fill-opacity="0.10" transform="rotate(-18 440 300)">SAMPLE</text><rect x="0" y="486" width="880" height="66" fill="#b3261e"/></g><text x="44" y="78" font-family="Arial, Helvetica, sans-serif" font-size="52" font-weight="bold" fill="#ffffff">GEICO</text><text x="836" y="52" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="bold" fill="#ffffff">AUTO INSURANCE</text><text x="836" y="86" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="bold" fill="#ffffff">ID CARD</text><text x="44" y="172" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="bold" fill="#5b6474">POLICY NUMBER</text><text x="44" y="208" font-family="Arial, Helvetica, sans-serif" font-size="36" font-weight="bold" fill="#1c2434">6028-47-19-884</text><text x="44" y="272" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="bold" fill="#5b6474">NAMED INSURED</text><text x="44" y="308" font-family="Arial, Helvetica, sans-serif" font-size="32" font-weight="bold" fill="#1c2434">CESAR TRUJILLO</text><text x="44" y="372" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="bold" fill="#5b6474">VEHICLE</text><text x="44" y="408" font-family="Arial, Helvetica, sans-serif" font-size="32" font-weight="bold" fill="#1c2434">NISSAN ALTIMA</text><text x="560" y="372" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="bold" fill="#5b6474">POLICY EXPIRES</text><text x="560" y="408" font-family="Arial, Helvetica, sans-serif" font-size="32" font-weight="bold" fill="#1c2434">06/30/2027</text><text x="440" y="530" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="bold" fill="#ffffff">EXAMPLE ONLY - NOT A REAL INSURANCE CARD</text></svg>';
         var EXAMPLE_CARD_URL = "data:image/svg+xml;base64," + btoa(EXAMPLE_CARD_SVG);
 
-        /* ---------- State: in memory only, nothing is stored on the phone ---------- */
+        /* ---------- State: in memory only. The one exception is the
+           completion flag further below, which stores nothing but the
+           fact that the contract was finished. ---------- */
         function defaultState() {
           return {
             infoConfirmed: false,
@@ -614,16 +617,23 @@
         var insuranceMode = null;
         var done = false;
         var missingSet = {};
+        var exitAllowed = false;
+        var dismissScheduled = false;
+
+        /* ---------- Completion flag ----------
+           The ONLY thing ever stored on the phone. It records that the
+           contract was finished — no names, no photos, no signatures,
+           no contract data of any kind. While it exists, this page can
+           only ever show the Done screen, never the booklet again. */
+        var DONE_KEY = "contractDone";
+        function isCompleted() {
+          try { return window.localStorage.getItem(DONE_KEY) === "1"; } catch (e) { return false; }
+        }
+        function markCompleted() {
+          try { window.localStorage.setItem(DONE_KEY, "1"); } catch (e) {}
+        }
 
         function $(id) { return document.getElementById(id); }
-
-        /* ---------- Watermark (pages 1–7) ---------- */
-        (function buildWatermark() {
-          var sheet = $("wmSheet");
-          var html = "";
-          for (var i = 0; i < 90; i++) html += "<span>24/7 CAR RENTAL — CONFIDENTIAL</span>";
-          sheet.innerHTML = html;
-        })();
 
         /* ---------- Progress bar ---------- */
         (function buildProgress() {
@@ -1079,8 +1089,38 @@
         function lockForward() {
           window.history.pushState({ bookletLocked: true }, "");
           window.addEventListener("popstate", function () {
+            // Once the Done screen starts its exit, let history unwind.
+            if (exitAllowed) return;
             window.history.pushState({ bookletLocked: true }, "");
           });
+        }
+
+        /* ---------- Done screen: a true dead end that lets go ----------
+           The Done screen shows for a few seconds, then the page tries
+           to hand the phone back to the text message the link came
+           from: close itself, or step back out of its own history.
+           Whatever the browser allows is what happens; if it blocks
+           both, the Done screen simply stays — and any refresh or
+           restore lands here again, never on page 1. */
+        function showDone() {
+          done = true;
+          document.documentElement.classList.add("completed");
+          $("booklet").hidden = true;
+          $("copyPage").hidden = true;
+          $("donePage").hidden = false;
+          window.scrollTo({ top: 0 });
+          if (dismissScheduled) return;
+          dismissScheduled = true;
+          setTimeout(function () {
+            exitAllowed = true;
+            try { window.close(); } catch (e) {}
+            setTimeout(function () {
+              try { window.history.back(); } catch (e) {}
+              setTimeout(function () {
+                try { window.history.back(); } catch (e) {}
+              }, 450);
+            }, 450);
+          }, 3500);
         }
         function enterCopyPage() {
           done = true;
@@ -1115,9 +1155,8 @@
         }
         document.querySelectorAll("[data-savecopy]").forEach(function (btn) {
           btn.addEventListener("click", function () {
-            $("copyPage").hidden = true;
-            $("donePage").hidden = false;
-            window.scrollTo({ top: 0 });
+            markCompleted();
+            showDone();
           });
         });
 
@@ -1128,6 +1167,7 @@
 
         /* ---------- Leaving and coming back starts blank (nothing saved on the phone) ---------- */
         window.addEventListener("pageshow", function (e) {
+          if (isCompleted()) { showDone(); return; }
           if (!e.persisted || done) return;
           S = defaultState();
           editingInsurance = false;
@@ -1151,14 +1191,20 @@
         });
 
         /* ---------- Init ---------- */
-        $("pickupPretty").textContent = prettyDate(RENTAL.pickup);
-        $("returnPretty").textContent = prettyDate(RENTAL.ret);
-        $("insCompany").value = S.insuranceCompany;
-        $("insPolicy").value = S.policyNumber;
-        $("insExpiry").value = S.policyExpiry;
-        $("preCardImg").src = EXAMPLE_CARD_URL;
-        renderIns();
-        showPage(1);
+        if (isCompleted()) {
+          // This phone already finished: the Done screen is all that
+          // can ever appear here — no booklet, no page 1.
+          showDone();
+        } else {
+          $("pickupPretty").textContent = prettyDate(RENTAL.pickup);
+          $("returnPretty").textContent = prettyDate(RENTAL.ret);
+          $("insCompany").value = S.insuranceCompany;
+          $("insPolicy").value = S.policyNumber;
+          $("insExpiry").value = S.policyExpiry;
+          $("preCardImg").src = EXAMPLE_CARD_URL;
+          renderIns();
+          showPage(1);
+        }
       })();
     </script>
   </body>
