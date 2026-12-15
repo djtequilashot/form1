@@ -232,6 +232,12 @@
       @media (min-width: 640px) { .done-check { font-size: 11rem; } }
       .done-word { margin: 1rem 0 0; font-size: 3.75rem; font-weight: 900; line-height: 1; letter-spacing: -0.02em; color: #fff; }
       @media (min-width: 640px) { .done-word { font-size: 4.5rem; } }
+      .btn-done-exit {
+        margin-top: 2.5rem; min-height: 5rem; width: 100%; max-width: 22rem; border: none; border-radius: 1rem;
+        background: #fff; padding: 0 2rem; font-size: 1.75rem; font-weight: 900; letter-spacing: 0.04em;
+        color: var(--save); cursor: pointer; box-shadow: 0 12px 24px rgba(0,0,0,.25);
+      }
+      .done-hint { margin: 1rem 0 0; font-size: 1.125rem; font-weight: 700; color: rgba(255,255,255,.9); text-align: center; }
 
       [hidden] { display: none !important; }
     </style>
@@ -556,6 +562,8 @@
       <main class="done-main pt-safe pb-safe">
         <span class="done-check" aria-hidden="true">✓</span>
         <h1 class="done-word">Done</h1>
+        <button type="button" class="btn-done-exit" id="btnDoneExit">DONE</button>
+        <p class="done-hint">Tap DONE to go back to your messages.</p>
       </main>
     </div>
 
@@ -1096,12 +1104,28 @@
         }
 
         /* ---------- Done screen: a true dead end that lets go ----------
-           The Done screen shows for a few seconds, then the page tries
-           to hand the phone back to the text message the link came
-           from: close itself, or step back out of its own history.
-           Whatever the browser allows is what happens; if it blocks
-           both, the Done screen simply stays — and any refresh or
-           restore lands here again, never on page 1. */
+           The Done screen carries one big DONE button. Tapping it — or
+           simply waiting a few seconds — tries to hand the phone back
+           to the text message the link came from: close itself, or step
+           back out of its own history. Whatever the browser allows is
+           what happens; if it blocks both, the Done screen simply
+           stays — and any refresh or restore lands here again, never
+           on page 1. Either way the client ends up back at their text,
+           never stuck on Done and never back in the contract. */
+        var exitStarted = false;
+        function tryExit() {
+          if (exitStarted) return;
+          exitStarted = true;
+          exitAllowed = true;
+          try { window.close(); } catch (e) {}
+          setTimeout(function () {
+            try { window.history.back(); } catch (e) {}
+            setTimeout(function () {
+              try { window.history.back(); } catch (e) {}
+            }, 450);
+          }, 450);
+        }
+        $("btnDoneExit").addEventListener("click", tryExit);
         function showDone() {
           done = true;
           document.documentElement.classList.add("completed");
@@ -1111,16 +1135,8 @@
           window.scrollTo({ top: 0 });
           if (dismissScheduled) return;
           dismissScheduled = true;
-          setTimeout(function () {
-            exitAllowed = true;
-            try { window.close(); } catch (e) {}
-            setTimeout(function () {
-              try { window.history.back(); } catch (e) {}
-              setTimeout(function () {
-                try { window.history.back(); } catch (e) {}
-              }, 450);
-            }, 450);
-          }, 3500);
+          // No tap? The page lets go on its own after a few seconds.
+          setTimeout(tryExit, 3500);
         }
         function enterCopyPage() {
           done = true;
