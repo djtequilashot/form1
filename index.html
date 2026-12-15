@@ -1,0 +1,1165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>Contrato — Cliente (link)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #14264f;
+        --surface: #ffffff;
+        --text: #1c2434;
+        --dim: #5b6474;
+        --border: #d7dce6;
+        --accent: #2563eb;
+        --save: #1d9e57;
+        --radius: 20px;
+        --red: #dc2626;
+        --red-soft: #fef2f2;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        -webkit-text-size-adjust: 100%;
+      }
+      button, input { font-family: inherit; }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      img { max-width: 100%; }
+
+      /* Capture deterrents: no text selection, no long-press callout, no image dragging. */
+      .capture-guard { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+      .capture-guard img { -webkit-user-drag: none; }
+
+      .wrap { margin: 0 auto; width: 100%; max-width: 36rem; padding-left: 1rem; padding-right: 1rem; }
+      .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+      .pb-safe { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      /* ---------- Booklet chrome ---------- */
+      .booklet { display: flex; min-height: 100dvh; flex-direction: column; background: var(--bg); }
+      .book-head { color: #fff; }
+      .book-head .row { display: flex; align-items: baseline; justify-content: space-between; padding-top: 1rem; }
+      .book-head .brand { font-size: 1.125rem; font-weight: 900; letter-spacing: 0.02em; margin: 0; }
+      .book-head .pageno { font-size: 1rem; font-weight: 700; color: rgba(255,255,255,.85); margin: 0; }
+      .book-head .subtitle { font-size: 0.875rem; font-weight: 600; color: rgba(255,255,255,.7); margin: 0.15rem 0 0; }
+      .progress { display: flex; gap: 0.375rem; margin-top: 0.75rem; }
+      .progress span { height: 0.5rem; flex: 1; border-radius: 999px; background: rgba(255,255,255,.3); }
+      .progress span.on { background: #fff; }
+      .book-main { flex: 1; padding-top: 1rem; padding-bottom: 1.5rem; }
+      .card { background: var(--surface); border-radius: var(--radius); padding: 1.25rem; box-shadow: 0 20px 40px rgba(0,0,0,.35); }
+      @media (min-width: 640px) { .card { padding: 1.5rem; } }
+
+      .book-foot { position: sticky; bottom: 0; z-index: 10; background: var(--bg); }
+      .foot-row { display: flex; gap: 0.75rem; padding-bottom: 1rem; }
+      .btn-back {
+        min-height: 4rem; flex-shrink: 0; border-radius: 1rem; border: 2px solid rgba(255,255,255,.5);
+        background: transparent; padding: 0 1.25rem; font-size: 1.125rem; font-weight: 800; color: #fff; cursor: pointer;
+      }
+      .btn-next {
+        min-height: 4rem; flex: 1; border: none; border-radius: 1rem; background: var(--accent);
+        padding: 0 1.5rem; font-size: 1.25rem; font-weight: 900; color: #fff; cursor: pointer;
+        box-shadow: 0 10px 20px rgba(0,0,0,.3);
+      }
+
+      /* ---------- Watermark (pages 1–7 only) ---------- */
+      .watermark { pointer-events: none; position: fixed; inset: 0; z-index: 40; overflow: hidden; }
+      .watermark .sheet {
+        position: absolute; inset: -8rem; display: flex; flex-wrap: wrap; align-content: flex-start;
+        column-gap: 3rem; row-gap: 5rem; transform: rotate(-22deg);
+      }
+      .watermark span {
+        white-space: nowrap; font-size: 0.875rem; font-weight: 900; letter-spacing: 0.2em;
+        color: rgba(91, 100, 116, 0.13);
+      }
+
+      /* ---------- Type & shared pieces ---------- */
+      .page-title { font-size: 1.875rem; font-weight: 900; line-height: 1.15; margin: 0; }
+      .page-sub { margin: 0.5rem 0 0; font-size: 1.125rem; line-height: 1.35; color: var(--dim); }
+      .rows { margin-top: 1.25rem; }
+      .srow { display: flex; flex-direction: column; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; margin-bottom: 1rem; }
+      .srow:last-child { border-bottom: 0; margin-bottom: 0; }
+      .srow dt { font-size: 0.875rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--dim); }
+      .srow dd { margin: 0; font-size: 1.125rem; font-weight: 700; }
+      .dim-note { font-size: 1.125rem; color: var(--dim); line-height: 1.4; }
+      .small-note { font-size: 1rem; font-weight: 600; color: var(--dim); line-height: 1.4; }
+
+      .field { display: block; }
+      .field > span { display: block; margin-bottom: 0.375rem; font-size: 1rem; font-weight: 800; }
+      .input {
+        width: 100%; border-radius: 0.75rem; border: 2px solid var(--border); background: #fff;
+        padding: 0.75rem 1rem; font-size: 1.125rem; font-weight: 600; color: var(--text); outline: none;
+      }
+      .input:focus { border-color: var(--accent); }
+      .input.big-code { font-size: 1.5rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; }
+      .input.initials { padding: 1.25rem 1rem; text-align: center; font-size: 2.25rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.3em; }
+
+      .check-row {
+        display: flex; cursor: pointer; align-items: flex-start; gap: 1rem; border-radius: 1rem;
+        border: 3px solid var(--border); padding: 1rem; margin-top: 1.25rem;
+      }
+      .check-row input { margin-top: 0.25rem; width: 2.25rem; height: 2.25rem; flex-shrink: 0; accent-color: var(--accent); }
+      .check-row .txt { font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
+
+      .btn-accent {
+        min-height: 4rem; width: 100%; border: none; border-radius: 1rem; background: var(--accent);
+        padding: 0 1.5rem; font-size: 1.25rem; font-weight: 900; color: #fff; cursor: pointer; box-shadow: 0 8px 16px rgba(0,0,0,.2);
+      }
+      .btn-accent.small { min-height: 3rem; font-size: 1rem; }
+      .btn-outline {
+        min-height: 3.5rem; width: 100%; border-radius: 1rem; border: 3px solid var(--accent); background: #fff;
+        padding: 0 1.5rem; font-size: 1.125rem; font-weight: 900; color: var(--accent); cursor: pointer;
+      }
+      .btn-quiet {
+        min-height: 3rem; width: 100%; border: none; border-radius: 1rem; background: transparent;
+        padding: 0 1.5rem; font-size: 1rem; font-weight: 700; color: var(--dim); text-decoration: underline; cursor: pointer;
+      }
+      .btn-done-kb {
+        min-height: 3.5rem; width: 100%; border-radius: 1rem; border: 3px solid var(--accent); background: #fff;
+        padding: 0 1.5rem; font-size: 1.125rem; font-weight: 900; color: var(--accent); cursor: pointer; margin-top: 0.75rem;
+      }
+
+      /* Missing-item highlights */
+      .miss { border-color: var(--red) !important; background: var(--red-soft) !important; box-shadow: 0 0 0 4px #fca5a5; }
+      .miss-ring { box-shadow: 0 0 0 4px #f87171; border-radius: 1rem; }
+      .miss-wrap { border-radius: 1.5rem; background: var(--red-soft); padding: 0.5rem; box-shadow: 0 0 0 4px #f87171; }
+
+      /* Warning banner */
+      @keyframes alert-pop { 0% { transform: scale(1); } 30% { transform: scale(1.03); } 60% { transform: scale(0.99); } 100% { transform: scale(1); } }
+      .alert-pop { animation: alert-pop 0.45s ease-in-out 2; }
+      @media (prefers-reduced-motion: reduce) { .alert-pop { animation: none; } }
+      .alert {
+        margin-top: 1.25rem; border-radius: 1rem; background: var(--red); padding: 1.25rem; color: #fff;
+        box-shadow: 0 12px 24px rgba(0,0,0,.3); outline: 4px solid #fca5a5;
+      }
+      .alert .head { display: flex; align-items: center; gap: 0.75rem; font-size: 1.5rem; font-weight: 900; line-height: 1.1; margin: 0; }
+      .alert .bang {
+        display: flex; width: 2.75rem; height: 2.75rem; flex-shrink: 0; align-items: center; justify-content: center;
+        border-radius: 999px; background: #fff; font-size: 1.875rem; font-weight: 900; color: var(--red);
+      }
+      .alert .body { margin: 0.75rem 0 0; font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
+      .alert .foot { margin: 0.5rem 0 0; font-size: 1rem; font-weight: 600; color: rgba(255,255,255,.85); }
+
+      /* ---------- Photos ---------- */
+      .photo-frame { width: 100%; aspect-ratio: 4 / 3; border-radius: 1rem; overflow: hidden; }
+      .photo-frame img { width: 100%; height: 100%; object-fit: cover; display: block; border: 4px solid var(--save); border-radius: 1rem; }
+      .photo-ph {
+        display: flex; width: 100%; height: 100%; align-items: center; justify-content: center;
+        border: 3px dashed var(--border); border-radius: 1rem; background: #f8fafc; font-size: 3.75rem; color: var(--dim);
+      }
+      .photo-frame.round { aspect-ratio: 1 / 1; max-width: 16rem; margin: 0 auto; border-radius: 999px; }
+      .photo-frame.round img { border-radius: 999px; }
+      .photo-frame.round .photo-ph { border-radius: 999px; }
+      .photo-btn { margin-top: 1rem; }
+
+      /* ---------- Signatures ---------- */
+      .sig-label { margin: 0 0 0.375rem; font-size: 1rem; font-weight: 800; }
+      .sig-box { border-radius: 1rem; border: 3px solid var(--border); background: #fff; overflow: hidden; }
+      .sig-box.locked { border-color: var(--save); }
+      .sig-box canvas { display: block; width: 100%; height: 11rem; border-radius: 1rem; }
+      .sig-box canvas.live { touch-action: none; }
+      .sig-box canvas.locked { pointer-events: none; }
+      .sig-status { margin-top: 0.5rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+      .sig-hint { margin: 0; font-size: 1rem; font-weight: 700; color: var(--dim); }
+      .sig-erase {
+        min-height: 2.75rem; flex-shrink: 0; border-radius: 0.75rem; border: 2px solid var(--border); background: #fff;
+        padding: 0 1.25rem; font-size: 1rem; font-weight: 800; color: var(--text); cursor: pointer;
+      }
+      .sig-unlock { margin-top: 0.75rem; }
+      .sig-note { margin: 0.5rem 0 0; text-align: center; font-size: 1rem; font-weight: 600; color: var(--dim); }
+
+      /* ---------- Insurance ---------- */
+      .ins-box { margin-top: 1.25rem; border-radius: 1rem; border: 3px solid var(--save); background: #ecfdf5; padding: 1rem; }
+      .ins-yes { display: flex; align-items: center; gap: 0.5rem; margin: 0; font-size: 1.25rem; font-weight: 900; color: #064e3b; }
+      .ins-check {
+        display: flex; width: 2.25rem; height: 2.25rem; flex-shrink: 0; align-items: center; justify-content: center;
+        border-radius: 999px; background: var(--save); font-size: 1.25rem; font-weight: 900; color: #fff;
+      }
+      .ins-box .rows { margin-top: 1rem; }
+      .ins-card-img { width: 100%; border-radius: 0.75rem; border: 1px solid var(--border); background: #fff; display: block; }
+      .ins-card-cap { margin: 0.25rem 0 0; text-align: center; font-size: 0.875rem; font-weight: 600; color: rgba(6,78,59,.7); }
+      .choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 1.25rem; }
+      .choice-btn {
+        min-height: 4rem; border-radius: 1rem; padding: 0 1rem; font-size: 1.5rem; font-weight: 900; cursor: pointer;
+        border: 3px solid var(--border); background: #fff; color: var(--text);
+        display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: 0.5rem; padding-bottom: 0.5rem;
+      }
+      .choice-btn.sel { background: var(--accent); border-color: var(--accent); color: #fff; }
+      .choice-btn .sub { font-size: 0.875rem; font-weight: 700; line-height: 1.2; color: var(--dim); }
+      .choice-btn.sel .sub { color: rgba(255,255,255,.85); }
+      .choice-btn .main { font-size: 1.25rem; font-weight: 900; line-height: 1.15; }
+      .none-box { border-radius: 0.75rem; background: #f1f5f9; padding: 1rem; font-size: 1.25rem; font-weight: 700; line-height: 1.3; margin: 0; }
+
+      /* ---------- Rules ---------- */
+      .rules { margin: 1.25rem 0 0; padding-left: 1.5rem; font-size: 1.125rem; line-height: 1.55; }
+      .rules li { margin-bottom: 1rem; }
+      .rules-note { margin-top: 1.25rem; border-radius: 0.75rem; background: #f1f5f9; padding: 1rem; font-size: 1.125rem; font-weight: 600; line-height: 1.35; }
+
+      .decline-text { margin-top: 1.25rem; font-size: 1.125rem; line-height: 1.6; }
+      .decline-text p { margin: 0 0 1rem; }
+
+      /* ---------- Copy page & Done ---------- */
+      .green-page { min-height: 100dvh; background: var(--save); }
+      .green-page .wrap { padding-bottom: 2.5rem; }
+      .copy-head { padding-top: 2rem; text-align: center; color: #fff; }
+      .copy-check {
+        margin: 0 auto; display: flex; width: 5rem; height: 5rem; align-items: center; justify-content: center;
+        border-radius: 999px; background: #fff; font-size: 3rem; font-weight: 900; color: var(--save);
+      }
+      .copy-head h1 { margin: 1.25rem 0 0; font-size: 1.875rem; font-weight: 900; }
+      .btn-save-copy {
+        margin-top: 2rem; min-height: 5rem; width: 100%; border: none; border-radius: 1rem; background: #fff;
+        padding: 0 1.5rem; font-size: 1.5rem; font-weight: 900; color: var(--save); cursor: pointer;
+        box-shadow: 0 12px 24px rgba(0,0,0,.25);
+      }
+      .copy-card { margin-top: 2rem; background: var(--surface); border-radius: var(--radius); padding: 1.5rem; color: var(--text); box-shadow: 0 12px 24px rgba(0,0,0,.25); }
+      @media (min-width: 640px) { .copy-card { padding: 1.75rem; } }
+      .copy-card h2 { margin: 0; font-size: 1.5rem; font-weight: 900; }
+      .copy-card h3 { margin: 2rem 0 0; font-size: 1.25rem; font-weight: 800; }
+      .amber-note { margin-top: 1.5rem; border-radius: 0.75rem; background: #fffbeb; padding: 1rem; font-size: 1.125rem; font-weight: 600; color: #78350f; }
+      .copy-fig { margin: 0 0 1.5rem; }
+      .copy-fig .frame { overflow: hidden; border-radius: 1rem; border: 2px solid var(--border); }
+      .copy-fig img { width: 100%; display: block; }
+      .copy-fig figcaption { margin-top: 0.5rem; text-align: center; font-size: 1rem; font-weight: 700; color: var(--dim); }
+      .copy-sig { border-radius: 1rem; border: 2px solid var(--border); padding: 0.75rem; margin: 0 0 1.25rem; }
+      .copy-sig img { width: 100%; display: block; border-radius: 0.75rem; background: #fff; }
+      .copy-sig figcaption { margin-top: 0.5rem; text-align: center; font-size: 1rem; font-weight: 700; color: var(--dim); }
+
+      .done-page { position: relative; display: flex; min-height: 100dvh; flex-direction: column; background: var(--save); }
+      .done-frame { pointer-events: none; position: absolute; inset: 0.75rem; border-radius: 1.75rem; border: 2px solid rgba(255,255,255,.3); }
+      @media (min-width: 640px) { .done-frame { inset: 1.25rem; } }
+      .done-main { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.5rem; }
+      .done-check { font-size: 9rem; font-weight: 900; line-height: 1; color: #fff; text-shadow: 0 10px 24px rgba(0,0,0,.25); }
+      @media (min-width: 640px) { .done-check { font-size: 11rem; } }
+      .done-word { margin: 1rem 0 0; font-size: 3.75rem; font-weight: 900; line-height: 1; letter-spacing: -0.02em; color: #fff; }
+      @media (min-width: 640px) { .done-word { font-size: 4.5rem; } }
+
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+
+    <!-- ================= BOOKLET (pages 1–7) ================= -->
+    <div id="booklet" class="booklet capture-guard">
+      <div class="watermark" aria-hidden="true"><div class="sheet" id="wmSheet"></div></div>
+
+      <header class="book-head wrap pt-safe">
+        <div class="row">
+          <p class="brand">24/7 CAR RENTAL</p>
+          <p class="pageno">Page <span id="pageNo">1</span> of 7</p>
+        </div>
+        <p class="subtitle">Rental Agreement</p>
+        <div class="progress" id="progress" aria-hidden="true"></div>
+      </header>
+
+      <main class="book-main wrap">
+        <section class="card" id="card">
+
+          <!-- PAGE 1 -->
+          <div class="page" data-page="1">
+            <h1 class="page-title">Your rental</h1>
+            <p class="page-sub">We already have your information from when you booked — you don't need to type anything. Please read it carefully and confirm it is correct.</p>
+            <dl class="rows">
+              <div class="srow"><dt>Full name</dt><dd>César Trujillo</dd></div>
+              <div class="srow"><dt>Phone number</dt><dd>(602) 555-0134</dd></div>
+              <div class="srow"><dt>Local address</dt><dd>1200 W Example St, Phoenix, AZ 85007</dd></div>
+              <div class="srow"><dt>Vehicle — the car you are picking up</dt><dd>Nissan Altima</dd></div>
+              <div class="srow"><dt>Pickup</dt><dd id="pickupPretty"></dd></div>
+              <div class="srow"><dt>Return</dt><dd id="returnPretty"></dd></div>
+              <div class="srow"><dt>Total rent</dt><dd>$220 for 3 day(s)</dd></div>
+              <div class="srow"><dt>Deposit</dt><dd>$150</dd></div>
+              <div class="srow"><dt>Your insurance — you already sent it to us ✓</dt><dd>GEICO — policy 6028-47-19-884, expires 2027-06-30</dd></div>
+            </dl>
+            <p class="dim-note" style="margin-top:1.25rem;">If anything above is wrong, let us know before you sign and we will fix it.</p>
+            <p class="small-note" style="margin-top:0.75rem;">Private: nothing is kept on this phone. If you close this page before saving, everything here clears.</p>
+            <label class="check-row" data-miss="confirm" id="confirmRow">
+              <input type="checkbox" id="infoConfirmed" aria-label="I read my information above and it is correct" />
+              <span class="txt">✓ I read it — my name, phone, address and the car are correct.</span>
+            </label>
+          </div>
+
+          <!-- PAGE 2 -->
+          <div class="page" data-page="2" hidden>
+            <h1 class="page-title">Your driver license</h1>
+            <p class="page-sub">Tap the button — your phone camera opens. Take the photo, then type the license number yourself, exactly as it appears on the license.</p>
+            <div style="margin-top:1.25rem;" id="licensePhotoWrap" data-miss-wrap="licensePhoto">
+              <div class="photo-frame" id="licenseFrame">
+                <img id="licenseImg" alt="Photo of your driver license" draggable="false" hidden />
+                <div class="photo-ph" id="licensePh" aria-hidden="true">▣</div>
+              </div>
+              <button type="button" class="btn-accent photo-btn" id="licenseBtn">TAKE LICENSE PHOTO</button>
+              <input type="file" id="licenseFile" accept="image/*" capture="environment" aria-label="Photo of your driver license" hidden />
+            </div>
+            <div style="margin-top:1.5rem; display:flex; flex-direction:column; gap:1.25rem;">
+              <label class="field">
+                <span>Name on the license</span>
+                <input class="input" id="licenseName" data-miss="licenseName" value="César Trujillo" enterkeyhint="done" />
+              </label>
+              <label class="field">
+                <span>License number — type it in</span>
+                <input class="input big-code" id="licenseNumber" data-miss="licenseNumber" autocapitalize="characters" autocorrect="off" enterkeyhint="done" />
+              </label>
+            </div>
+            <button type="button" class="btn-done-kb" data-hidekb>✓ DONE — HIDE THE KEYBOARD</button>
+            <p class="sig-note">Tap DONE to put the keyboard away, then tap NEXT below.</p>
+          </div>
+
+          <!-- PAGE 3 -->
+          <div class="page" data-page="3" hidden>
+            <h1 class="page-title">Take a selfie</h1>
+            <p class="page-sub">One photo of your face, so we can see that the person signing is the person on the license.</p>
+            <div style="margin-top:1.25rem;" id="selfieWrap" data-miss-wrap="selfie">
+              <div class="photo-frame round" id="selfieFrame">
+                <img id="selfieImg" alt="Your selfie" draggable="false" hidden />
+                <div class="photo-ph" id="selfiePh" aria-hidden="true">☺</div>
+              </div>
+              <button type="button" class="btn-accent photo-btn" id="selfieBtn">TAKE SELFIE</button>
+              <input type="file" id="selfieFile" accept="image/*" capture="user" aria-label="Selfie photo" hidden />
+            </div>
+            <p class="dim-note" style="margin-top:1.25rem;">Look at the camera, no hat, no sunglasses. It takes five seconds.</p>
+          </div>
+
+          <!-- PAGE 4 -->
+          <div class="page" data-page="4" hidden>
+            <!-- 4A: preloaded insurance, read-only + sign -->
+            <div id="insPreloaded">
+              <h1 class="page-title">Your insurance — already in your contract</h1>
+              <p class="page-sub">You already told us you have insurance, and you sent it to us before coming. It is already added below — we are not asking you again. Just check it and sign.</p>
+              <div class="ins-box">
+                <p class="ins-yes"><span class="ins-check" aria-hidden="true">✓</span> YES — I HAVE INSURANCE</p>
+                <dl class="rows">
+                  <div class="srow"><dt>Insurance company</dt><dd id="preCompany">GEICO</dd></div>
+                  <div class="srow"><dt>Policy number</dt><dd id="prePolicy">6028-47-19-884</dd></div>
+                  <div class="srow"><dt>Policy expires</dt><dd id="preExpiry">2027-06-30</dd></div>
+                  <div class="srow"><dt>Photo of your insurance card</dt><dd>✓ Received — already on file</dd></div>
+                </dl>
+                <figure style="margin:1rem 0 0;">
+                  <img id="preCardImg" class="ins-card-img" alt="Photo of your insurance card, already on file" draggable="false" />
+                  <figcaption class="ins-card-cap">The card you sent us — it is saved with your contract.</figcaption>
+                </figure>
+              </div>
+              <p class="dim-note" style="margin-top:1rem;">If anything above is wrong, tap CHANGE OR CORRECT below and fix it right here — you can always change it on this page.</p>
+              <div style="margin-top:1.25rem;" id="padInsA"></div>
+              <button type="button" class="btn-outline" id="btnCorrect" style="margin-top:1.5rem;">✎ CHANGE OR CORRECT MY INSURANCE</button>
+              <button type="button" class="btn-quiet" id="btnNotMine" style="margin-top:0.75rem;">This is not my insurance</button>
+            </div>
+
+            <!-- 4B: YES/NO question + add/correct form -->
+            <div id="insForm" hidden>
+              <h1 class="page-title" id="insFormTitle">Your insurance</h1>
+              <p class="page-sub" id="insFormSub"></p>
+              <div class="choice-grid" id="choiceGrid" data-miss-ring="insuranceChoice" role="group" aria-label="Do you have insurance on another vehicle?">
+                <button type="button" class="choice-btn" id="btnYes" aria-pressed="false">YES</button>
+                <button type="button" class="choice-btn" id="btnNo" aria-pressed="false">NO</button>
+              </div>
+
+              <div id="ownForm" style="margin-top:1.5rem; display:flex; flex-direction:column; gap:1.25rem;" hidden>
+                <div>
+                  <p style="margin:0 0 0.375rem; font-size:1rem; font-weight:800;">How do you want to give us your insurance? Either way works — pick one.</p>
+                  <div class="choice-grid" style="margin-top:0.5rem;" id="modeGrid" data-miss-ring="insuranceMode" role="group" aria-label="How do you want to give us your insurance?">
+                    <button type="button" class="choice-btn" id="btnUpload" aria-pressed="false">
+                      <span class="main">UPLOAD PHOTO</span><span class="sub">Screenshot from your phone</span>
+                    </button>
+                    <button type="button" class="choice-btn" id="btnType" aria-pressed="false">
+                      <span class="main">TYPE IT</span><span class="sub">Company, policy number, dates</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div id="typeFields" style="display:flex; flex-direction:column; gap:1.25rem;" hidden>
+                  <label class="field">
+                    <span>Insurance company</span>
+                    <input class="input" id="insCompany" data-miss="insuranceCompany" enterkeyhint="done" />
+                  </label>
+                  <label class="field">
+                    <span>Policy number</span>
+                    <input class="input" id="insPolicy" data-miss="policyNumber" enterkeyhint="done" />
+                  </label>
+                  <label class="field">
+                    <span>Policy expiration date</span>
+                    <input class="input" id="insExpiry" data-miss="policyExpiry" type="date" />
+                  </label>
+                  <div>
+                    <button type="button" class="btn-done-kb" data-hidekb style="margin-top:0;">✓ DONE — HIDE THE KEYBOARD</button>
+                    <p class="sig-note">Tap DONE to put the keyboard away, then tap NEXT below.</p>
+                  </div>
+                </div>
+
+                <div id="uploadBlock" hidden>
+                  <p style="margin:0 0 0.375rem; font-size:1rem; font-weight:800;">Upload a screenshot of your insurance</p>
+                  <p style="margin:0 0 0.75rem; font-size:1rem; color:var(--dim); line-height:1.4;">Most people keep their insurance in their insurance company's app, not on a paper card. Open your app, take a screenshot of your insurance, and upload it here from your phone's gallery.</p>
+                  <div id="insPhotoWrap" data-miss-wrap="insuranceCardPhoto">
+                    <div class="photo-frame" id="insFrame">
+                      <img id="insImg" alt="Screenshot of your insurance, uploaded from your phone" draggable="false" hidden />
+                      <div class="photo-ph" id="insPh" aria-hidden="true">▣</div>
+                    </div>
+                    <button type="button" class="btn-accent small photo-btn" id="insBtn">UPLOAD SCREENSHOT FROM MY PHONE</button>
+                    <input type="file" id="insFile" accept="image/*" aria-label="Screenshot of your insurance, uploaded from your phone" hidden />
+                  </div>
+                </div>
+
+                <div id="padInsB"></div>
+
+                <div id="editingBtns" hidden>
+                  <button type="button" class="btn-accent" id="btnDoneCorrect" style="font-size:1.125rem; min-height:3.5rem;">✓ DONE — USE THIS INSURANCE</button>
+                  <button type="button" class="btn-quiet" id="btnNotMine2" style="margin-top:0.5rem;">This is not my insurance — start over</button>
+                </div>
+              </div>
+
+              <div id="noneBlock" style="margin-top:1.5rem;" hidden>
+                <p class="none-box">I do not have insurance on another vehicle to add to this rental.</p>
+                <p class="dim-note" style="margin-top:1rem;">No signature is needed on this page. Tap NEXT below — on the next page you will read and sign the coverage declaration.</p>
+                <p style="margin-top:0.75rem; font-size:1.125rem; font-weight:600; color:var(--dim); line-height:1.4;">Changed your mind? Tap YES above — you can still add yours right here, even later: you can always come back to this page before you finish.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- PAGE 5 -->
+          <div class="page" data-page="5" hidden>
+            <h1 class="page-title">Declining coverage</h1>
+            <p class="page-sub">Please read this carefully. Then sign at the bottom.</p>
+            <div class="decline-text">
+              <p>I understand that <strong>24/7 Car Rental LLC</strong> does not include insurance coverage for me or for the vehicle in this rental, and I decline any optional coverage or protection offered to me for this rental.</p>
+              <p>I accept full financial responsibility for any damage to the vehicle, for loss of use, and for any injury or damage I may cause to other people or their property while the vehicle is in my possession — whether or not the accident is my fault.</p>
+              <p>If I have my own insurance, it is my responsibility to confirm with my insurance company that it covers this rental. I sign this declaration freely, and I understand it is part of my rental agreement.</p>
+            </div>
+            <div style="margin-top:1.5rem;" id="padDecline"></div>
+          </div>
+
+          <!-- PAGE 6 -->
+          <div class="page" data-page="6" hidden>
+            <h1 class="page-title">Rental rules</h1>
+            <p class="page-sub">Please read each rule carefully. When you have finished, check the box below and enter your initials in the box provided.</p>
+            <ol class="rules">
+              <li><strong>Authorized use.</strong> The vehicle is for personal use only, within the Phoenix metropolitan area. Commercial use of any kind is strictly prohibited, including deliveries, DoorDash, Uber, Lyft, or any rideshare service.</li>
+              <li><strong>Authorized driver.</strong> The vehicle may be operated ONLY by the renter named in this contract. No other person is authorized to drive the vehicle under any circumstance.</li>
+              <li><strong>Strictly local use only.</strong> If the vehicle leaves the Phoenix metropolitan area, this contract will be cancelled immediately, the vehicle may be deactivated immediately, and no refund will be issued.</li>
+              <li><strong>No smoking.</strong> Smoking of any kind is strictly prohibited inside the vehicle.</li>
+              <li><strong>Condition on return.</strong> The vehicle must be returned clean and with the same fuel level as at pickup. Failure to do so will result in a charge against the deposit.</li>
+              <li>The vehicle must be returned at the agreed return time. A late return of more than 2 hours will be charged as one full additional day.</li>
+              <li><strong>Tickets, tolls, and damage.</strong> The renter is fully responsible for all traffic tickets, tolls, fines, and any damage to the vehicle during the rental period.</li>
+              <li><strong>Notification of incidents.</strong> In the event of an accident, mechanical failure, or any other incident involving the vehicle, the renter must notify us immediately.</li>
+            </ol>
+            <p class="rules-note">After reading these rules: if you do have insurance on another vehicle and want it on this rental, you can still add it — tap ← Back twice to the insurance page and tap YES there. You do not have to decide before you read the rules.</p>
+            <label class="check-row" data-miss="rulesAccepted" id="rulesRow">
+              <input type="checkbox" id="rulesAccepted" aria-label="I read and accept all the rules above" />
+              <span class="txt">✓ I read and accept all the rules above.</span>
+            </label>
+            <div style="margin-top:1.5rem;">
+              <label class="field">
+                <span>Your initials — type them in the big box</span>
+                <input class="input initials" id="rulesInitials" data-miss="rulesInitials" autocapitalize="characters" autocorrect="off" enterkeyhint="done" />
+              </label>
+              <button type="button" class="btn-done-kb" data-hidekb>✓ DONE — HIDE THE KEYBOARD</button>
+              <p class="sig-note">Tap DONE to put the keyboard away, then tap NEXT below.</p>
+            </div>
+          </div>
+
+          <!-- PAGE 7 -->
+          <div class="page" data-page="7" hidden>
+            <h1 class="page-title">Sign to finish</h1>
+            <p class="page-sub">This is the last signing page. Sign below, then tap NEXT to see your copy.</p>
+            <p style="margin-top:1.25rem; font-size:1.125rem; line-height:1.6;">By signing below, I agree to <strong>ALL</strong> the terms of this entire rental agreement — every page, including my insurance choice, the coverage I declined, and the rental rules — and I understand this signature makes the whole agreement legally binding.</p>
+            <div style="margin-top:1.25rem;" id="padFinal"></div>
+          </div>
+
+          <!-- Warning banner -->
+          <div class="alert alert-pop" id="alertBox" role="alert" hidden>
+            <p class="head"><span class="bang" aria-hidden="true">!</span> WAIT — NOT DONE YET</p>
+            <p class="body" id="alertText"></p>
+            <p class="foot">The part you still need is marked in red on this page.</p>
+          </div>
+
+        </section>
+      </main>
+
+      <footer class="book-foot">
+        <div class="wrap pb-safe">
+          <div class="foot-row">
+            <button type="button" class="btn-back" id="btnBack" hidden>← Back</button>
+            <button type="button" class="btn-next" id="btnNext">NEXT →</button>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <!-- ================= SAVE A COPY ================= -->
+    <div id="copyPage" class="green-page capture-guard" hidden>
+      <main class="wrap pt-safe">
+        <div class="copy-head">
+          <div class="copy-check" aria-hidden="true">✓</div>
+          <h1>Save a copy</h1>
+        </div>
+
+        <button type="button" class="btn-save-copy" data-savecopy>SAVE A COPY</button>
+
+        <section class="copy-card" aria-label="Your copy of the signed agreement">
+          <h2>Rental Agreement — your copy</h2>
+          <dl class="rows" style="margin-top:1.5rem;">
+            <div class="srow"><dt>Renter</dt><dd>César Trujillo</dd></div>
+            <div class="srow"><dt>Phone</dt><dd>(602) 555-0134</dd></div>
+            <div class="srow"><dt>Local address</dt><dd>1200 W Example St, Phoenix, AZ 85007</dd></div>
+            <div class="srow"><dt>Vehicle</dt><dd>Nissan Altima</dd></div>
+            <div class="srow"><dt>Pickup</dt><dd id="copyPickup"></dd></div>
+            <div class="srow"><dt>Return</dt><dd id="copyReturn"></dd></div>
+            <div class="srow"><dt>Total rent</dt><dd>$220 for 3 day(s)</dd></div>
+            <div class="srow"><dt>Deposit</dt><dd>$150</dd></div>
+            <div class="srow"><dt>License</dt><dd id="copyLicense"></dd></div>
+            <div class="srow"><dt>Insurance</dt><dd id="copyInsurance"></dd></div>
+            <div class="srow"><dt>Rules initials</dt><dd id="copyInitials"></dd></div>
+          </dl>
+          <p class="amber-note">License check: not verified automatically — it will be verified in person.</p>
+
+          <h3>Your photos</h3>
+          <div style="margin-top:1rem;">
+            <figure class="copy-fig" id="copyLicenseFig">
+              <div class="frame"><img id="copyLicenseImg" alt="Your driver license photo" draggable="false" /></div>
+              <figcaption>License photo — page 2 of your agreement</figcaption>
+            </figure>
+            <figure class="copy-fig" id="copySelfieFig" style="margin-bottom:0;">
+              <div class="frame"><img id="copySelfieImg" alt="Your selfie" draggable="false" /></div>
+              <figcaption>Selfie — page 3 of your agreement</figcaption>
+            </figure>
+          </div>
+
+          <h3>Your signatures</h3>
+          <div style="margin-top:1rem;">
+            <figure class="copy-sig" id="copyInsSigFig" hidden>
+              <img id="copyInsSigImg" alt="Your signature confirming your insurance" draggable="false" />
+              <figcaption id="copyInsSigCap"></figcaption>
+            </figure>
+            <figure class="copy-sig" id="copyDeclineSigFig">
+              <img id="copyDeclineSigImg" alt="Your signature on the coverage declaration" draggable="false" />
+              <figcaption>Signed on page 5 — the coverage declaration you read and accepted</figcaption>
+            </figure>
+            <figure class="copy-sig" id="copyFinalSigFig" style="margin-bottom:0;">
+              <img id="copyFinalSigImg" alt="Your final signature on the whole agreement" draggable="false" />
+              <figcaption>Signed on page 7 — your signature on the whole agreement</figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <button type="button" class="btn-save-copy" data-savecopy>SAVE A COPY</button>
+      </main>
+    </div>
+
+    <!-- ================= DONE ================= -->
+    <div id="donePage" class="done-page capture-guard" hidden>
+      <div class="done-frame" aria-hidden="true"></div>
+      <main class="done-main pt-safe pb-safe">
+        <span class="done-check" aria-hidden="true">✓</span>
+        <h1 class="done-word">Done</h1>
+      </main>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* ---------- Fixed rental data (pre-filled example, read-only) ---------- */
+        var RENTAL = {
+          name: "César Trujillo",
+          phone: "(602) 555-0134",
+          address: "1200 W Example St, Phoenix, AZ 85007",
+          vehicle: "Nissan Altima",
+          pickup: "2026-12-14",
+          ret: "2026-12-17",
+          days: "3",
+          total: "220",
+          deposit: "150"
+        };
+
+        function prettyDate(iso) {
+          var parts = iso.split("-").map(Number);
+          if (!parts[0]) return iso;
+          return new Date(parts[0], parts[1] - 1, parts[2]).toLocaleDateString("en-US", {
+            weekday: "short", month: "short", day: "numeric", year: "numeric"
+          });
+        }
+
+        /* ---------- Example insurance card (flat sample illustration, as in the approved demo) ---------- */
+        var EXAMPLE_CARD_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="880" height="552" viewBox="0 0 880 552"><rect x="2" y="2" width="876" height="548" rx="30" fill="#ffffff" stroke="#b9c4d6" stroke-width="4"/><clipPath id="cardClip"><rect x="2" y="2" width="876" height="548" rx="30"/></clipPath><g clip-path="url(#cardClip)"><rect x="0" y="0" width="880" height="118" fill="#123a7d"/><text x="440" y="330" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="150" font-weight="bold" fill="#b3261e" fill-opacity="0.10" transform="rotate(-18 440 300)">SAMPLE</text><rect x="0" y="486" width="880" height="66" fill="#b3261e"/></g><text x="44" y="78" font-family="Arial, Helvetica, sans-serif" font-size="52" font-weight="bold" fill="#ffffff">GEICO</text><text x="836" y="52" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="bold" fill="#ffffff">AUTO INSURANCE</text><text x="836" y="86" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="bold" fill="#ffffff">ID CARD</text><text x="44" y="172" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="bold" fill="#5b6474">POLICY NUMBER</text><text x="44" y="208" font-family="Arial, Helvetica, sans-serif" font-size="36" font-weight="bold" fill="#1c2434">6028-47-19-884</text><text x="44" y="272" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="bold" fill="#5b6474">NAMED INSURED</text><text x="44" y="308" font-family="Arial, Helvetica, sans-serif" font-size="32" font-weight="bold" fill="#1c2434">CESAR TRUJILLO</text><text x="44" y="372" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="bold" fill="#5b6474">VEHICLE</text><text x="44" y="408" font-family="Arial, Helvetica, sans-serif" font-size="32" font-weight="bold" fill="#1c2434">NISSAN ALTIMA</text><text x="560" y="372" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="bold" fill="#5b6474">POLICY EXPIRES</text><text x="560" y="408" font-family="Arial, Helvetica, sans-serif" font-size="32" font-weight="bold" fill="#1c2434">06/30/2027</text><text x="440" y="530" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="bold" fill="#ffffff">EXAMPLE ONLY - NOT A REAL INSURANCE CARD</text></svg>';
+        var EXAMPLE_CARD_URL = "data:image/svg+xml;base64," + btoa(EXAMPLE_CARD_SVG);
+
+        /* ---------- State: in memory only, nothing is stored on the phone ---------- */
+        function defaultState() {
+          return {
+            infoConfirmed: false,
+            licenseName: RENTAL.name,
+            licenseNumber: "",
+            licensePhoto: null,
+            selfie: null,
+            insurancePreloaded: true,
+            insuranceChoice: "own",
+            insuranceCompany: "GEICO",
+            policyNumber: "6028-47-19-884",
+            policyExpiry: "2027-06-30",
+            insuranceCardPhoto: EXAMPLE_CARD_URL,
+            insuranceSignature: null,
+            declineSignature: null,
+            rulesAccepted: false,
+            rulesInitials: "",
+            finalSignature: null
+          };
+        }
+        var S = defaultState();
+        var page = 1;
+        var editingInsurance = false;
+        var insuranceMode = null;
+        var done = false;
+        var missingSet = {};
+
+        function $(id) { return document.getElementById(id); }
+
+        /* ---------- Watermark (pages 1–7) ---------- */
+        (function buildWatermark() {
+          var sheet = $("wmSheet");
+          var html = "";
+          for (var i = 0; i < 90; i++) html += "<span>24/7 CAR RENTAL — CONFIDENTIAL</span>";
+          sheet.innerHTML = html;
+        })();
+
+        /* ---------- Progress bar ---------- */
+        (function buildProgress() {
+          var p = $("progress");
+          var html = "";
+          for (var i = 0; i < 7; i++) html += "<span></span>";
+          p.innerHTML = html;
+        })();
+
+        /* ---------- Warning banner ---------- */
+        function showNote(text) {
+          $("alertText").textContent = text;
+          var box = $("alertBox");
+          box.hidden = false;
+          box.classList.remove("alert-pop");
+          void box.offsetWidth;
+          box.classList.add("alert-pop");
+          box.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        function clearNote() { $("alertBox").hidden = true; }
+
+        /* ---------- Missing-item highlights ---------- */
+        function padFor(key) {
+          if (key === "insuranceSignature") return [padInsA, padInsB];
+          if (key === "declineSignature") return [padDecline];
+          if (key === "finalSignature") return [padFinal];
+          return null;
+        }
+        function applyHighlights() {
+          document.querySelectorAll("[data-miss]").forEach(function (el) { el.classList.remove("miss"); });
+          document.querySelectorAll("[data-miss-wrap]").forEach(function (el) { el.classList.remove("miss-wrap"); });
+          document.querySelectorAll("[data-miss-ring]").forEach(function (el) { el.classList.remove("miss-ring"); });
+          [padInsA, padInsB, padDecline, padFinal].forEach(function (p) { if (p) p.setHighlight(false); });
+          Object.keys(missingSet).forEach(function (key) {
+            var pads = padFor(key);
+            if (pads) { pads.forEach(function (p) { p.setHighlight(true); }); return; }
+            document.querySelectorAll('[data-miss="' + key + '"]').forEach(function (el) { el.classList.add("miss"); });
+            document.querySelectorAll('[data-miss-wrap="' + key + '"]').forEach(function (el) { el.classList.add("miss-wrap"); });
+            document.querySelectorAll('[data-miss-ring="' + key + '"]').forEach(function (el) { el.classList.add("miss-ring"); });
+          });
+        }
+        function touched(keys) {
+          clearNote();
+          (Array.isArray(keys) ? keys : [keys]).forEach(function (k) { delete missingSet[k]; });
+          applyHighlights();
+        }
+
+        /* ---------- Signature pads ---------- */
+        function createPad(containerId, label, onChange) {
+          var container = $(containerId);
+          container.innerHTML =
+            '<p class="sig-label"></p>' +
+            '<div class="sig-box"><canvas width="900" height="300"></canvas></div>' +
+            '<div class="sig-status"><p class="sig-hint">Sign with your finger</p>' +
+            '<button type="button" class="sig-erase">Erase</button></div>' +
+            '<div class="sig-unlock-wrap" hidden>' +
+            '<button type="button" class="btn-outline sig-unlock">✎ NEED TO FIX IT? TAP TO SIGN AGAIN</button>' +
+            '<p class="sig-note">Your signature is locked exactly as you signed it — dragging on it scrolls the page, it cannot be marked.</p></div>';
+          container.querySelector(".sig-label").textContent = label;
+          var canvas = container.querySelector("canvas");
+          var box = container.querySelector(".sig-box");
+          var hint = container.querySelector(".sig-hint");
+          var unlockWrap = container.querySelector(".sig-unlock-wrap");
+          var ctx = canvas.getContext("2d");
+          var drawing = false, last = null, signed = false, locked = false, restoring = false;
+
+          function updateUI() {
+            box.classList.toggle("locked", locked);
+            canvas.classList.toggle("locked", locked);
+            canvas.classList.toggle("live", !locked);
+            hint.textContent = locked
+              ? "Signed ✓ — locked, so the page scrolls normally"
+              : signed ? "Signed ✓" : "Sign with your finger";
+            unlockWrap.hidden = !locked;
+          }
+          function point(e) {
+            var r = canvas.getBoundingClientRect();
+            return { x: ((e.clientX - r.left) / r.width) * canvas.width, y: ((e.clientY - r.top) / r.height) * canvas.height };
+          }
+          canvas.addEventListener("pointerdown", function (e) {
+            if (locked) return;
+            e.preventDefault();
+            try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+            drawing = true;
+            last = point(e);
+          });
+          canvas.addEventListener("pointermove", function (e) {
+            if (!drawing || !last) return;
+            var p = point(e);
+            ctx.strokeStyle = "#14264f";
+            ctx.lineWidth = 5;
+            ctx.lineCap = "round";
+            ctx.lineJoin = "round";
+            ctx.beginPath();
+            ctx.moveTo(last.x, last.y);
+            ctx.lineTo(p.x, p.y);
+            ctx.stroke();
+            last = p;
+            if (!signed) { signed = true; updateUI(); }
+          });
+          function end() {
+            if (!drawing) return;
+            drawing = false;
+            last = null;
+            // Lock the pad the moment the finger lifts: dragging on it now
+            // scrolls the page instead of drawing over the signature.
+            locked = true;
+            updateUI();
+            onChange(canvas.toDataURL("image/png"));
+          }
+          canvas.addEventListener("pointerup", end);
+          canvas.addEventListener("pointercancel", end);
+          container.querySelector(".sig-erase").addEventListener("click", function () {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            signed = false;
+            locked = false;
+            updateUI();
+            onChange(null);
+          });
+          container.querySelector(".sig-unlock").addEventListener("click", function () {
+            locked = false;
+            updateUI();
+          });
+
+          var pad = {
+            setHighlight: function (on) { box.classList.toggle("miss", on); },
+            getValue: function () { return signed ? canvas.toDataURL("image/png") : null; },
+            setValue: function (url) {
+              if (restoring) return;
+              if (!url) {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                signed = false; locked = false; updateUI();
+                return;
+              }
+              restoring = true;
+              var img = new Image();
+              img.onload = function () {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                signed = true; locked = true; restoring = false; updateUI();
+              };
+              img.onerror = function () { restoring = false; };
+              img.src = url;
+            },
+            clear: function () {
+              ctx.clearRect(0, 0, canvas.width, canvas.height);
+              signed = false; locked = false; updateUI();
+            }
+          };
+          updateUI();
+          return pad;
+        }
+
+        var padInsA = createPad("padInsA", "Sign here to confirm this insurance is yours and active, and to authorize us to use it for this rental", function (v) {
+          S.insuranceSignature = v;
+          padInsB.setValue(v);
+          touched("insuranceSignature");
+        });
+        var padInsB = createPad("padInsB", "Sign here to confirm this insurance is yours and active, and to authorize us to use it for this rental", function (v) {
+          S.insuranceSignature = v;
+          padInsA.setValue(v);
+          touched("insuranceSignature");
+        });
+        var padDecline = createPad("padDecline", "Sign here", function (v) {
+          S.declineSignature = v;
+          touched("declineSignature");
+        });
+        var padFinal = createPad("padFinal", "Sign here", function (v) {
+          S.finalSignature = v;
+          touched("finalSignature");
+        });
+
+        /* ---------- Photo captures ---------- */
+        function readFile(input, cb) {
+          var file = input.files && input.files[0];
+          input.value = "";
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function () { cb(String(reader.result)); };
+          reader.readAsDataURL(file);
+        }
+        function wirePhoto(btnId, fileId, imgId, phId, firstText, retakeText, onSet) {
+          $(btnId).addEventListener("click", function () { $(fileId).click(); });
+          $(fileId).addEventListener("change", function () {
+            readFile($(fileId), function (url) {
+              var img = $(imgId);
+              img.src = url;
+              img.hidden = false;
+              $(phId).hidden = true;
+              $(btnId).textContent = retakeText;
+              onSet(url);
+            });
+          });
+        }
+        function clearPhoto(imgId, phId, btnId, firstText) {
+          var img = $(imgId);
+          img.removeAttribute("src");
+          img.hidden = true;
+          $(phId).hidden = false;
+          $(btnId).textContent = firstText;
+        }
+        wirePhoto("licenseBtn", "licenseFile", "licenseImg", "licensePh", "TAKE LICENSE PHOTO", "RETAKE LICENSE PHOTO", function (url) {
+          S.licensePhoto = url; touched("licensePhoto");
+        });
+        wirePhoto("selfieBtn", "selfieFile", "selfieImg", "selfiePh", "TAKE SELFIE", "RETAKE SELFIE", function (url) {
+          S.selfie = url; touched("selfie");
+        });
+        wirePhoto("insBtn", "insFile", "insImg", "insPh", "UPLOAD SCREENSHOT FROM MY PHONE", "REPLACE SCREENSHOT", function (url) {
+          S.insuranceCardPhoto = url; touched("insuranceCardPhoto");
+        });
+
+        /* ---------- Text fields ---------- */
+        function bindText(id, key, apply) {
+          function onInput(e) {
+            apply(e.target.value);
+            touched(key);
+          }
+          $(id).addEventListener("input", onInput);
+          $(id).addEventListener("change", onInput);
+          $(id).addEventListener("keydown", function (e) {
+            if (e.key === "Enter") e.target.blur();
+          });
+        }
+        bindText("licenseName", "licenseName", function (v) { S.licenseName = v; });
+        bindText("licenseNumber", "licenseNumber", function (v) { S.licenseNumber = v; });
+        bindText("insCompany", "insuranceCompany", function (v) { S.insuranceCompany = v; });
+        bindText("insPolicy", "policyNumber", function (v) { S.policyNumber = v; });
+        bindText("insExpiry", "policyExpiry", function (v) { S.policyExpiry = v; });
+        bindText("rulesInitials", "rulesInitials", function (v) { S.rulesInitials = v; });
+
+        document.querySelectorAll("[data-hidekb]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var el = document.activeElement;
+            if (el && el.blur) el.blur();
+          });
+        });
+
+        $("infoConfirmed").addEventListener("change", function (e) {
+          S.infoConfirmed = e.target.checked;
+          touched(["confirm"]);
+        });
+        $("rulesAccepted").addEventListener("change", function (e) {
+          S.rulesAccepted = e.target.checked;
+          touched(["rulesAccepted"]);
+        });
+
+        /* ---------- Insurance flow ---------- */
+        function renderIns() {
+          var preloadedView = S.insurancePreloaded && !editingInsurance;
+          $("insPreloaded").hidden = !preloadedView;
+          $("insForm").hidden = preloadedView;
+          if (preloadedView) {
+            $("preCompany").textContent = S.insuranceCompany;
+            $("prePolicy").textContent = S.policyNumber;
+            $("preExpiry").textContent = S.policyExpiry;
+            if (S.insuranceCardPhoto) $("preCardImg").src = S.insuranceCardPhoto;
+            return;
+          }
+          $("insFormTitle").textContent = editingInsurance ? "Correct your insurance" : "Your insurance";
+          $("insFormSub").textContent = editingInsurance
+            ? "Fix anything that is wrong — type the details in, or upload a screenshot of your insurance from your phone — and sign again. Your new signature replaces the old one."
+            : "Do you have insurance on another vehicle that we could add to this rental? Tap YES or NO. If you tap YES, you add yours right here, two ways: upload a screenshot from your phone, or type the details in — then sign.";
+          $("choiceGrid").style.display = editingInsurance ? "none" : "";
+          $("btnYes").classList.toggle("sel", S.insuranceChoice === "own");
+          $("btnYes").setAttribute("aria-pressed", S.insuranceChoice === "own" ? "true" : "false");
+          $("btnNo").classList.toggle("sel", S.insuranceChoice === "none");
+          $("btnNo").setAttribute("aria-pressed", S.insuranceChoice === "none" ? "true" : "false");
+          var own = S.insuranceChoice === "own";
+          $("ownForm").hidden = !own;
+          $("noneBlock").hidden = S.insuranceChoice !== "none";
+          if (own) {
+            $("btnUpload").classList.toggle("sel", insuranceMode === "upload");
+            $("btnUpload").setAttribute("aria-pressed", insuranceMode === "upload" ? "true" : "false");
+            $("btnType").classList.toggle("sel", insuranceMode === "type");
+            $("btnType").setAttribute("aria-pressed", insuranceMode === "type" ? "true" : "false");
+            $("typeFields").hidden = insuranceMode !== "type";
+            $("uploadBlock").hidden = insuranceMode !== "upload";
+            if (insuranceMode === "upload" && S.insuranceCardPhoto) {
+              var img = $("insImg");
+              if (img.getAttribute("src") !== S.insuranceCardPhoto) {
+                img.src = S.insuranceCardPhoto;
+                img.hidden = false;
+                $("insPh").hidden = true;
+                $("insBtn").textContent = "REPLACE SCREENSHOT";
+              }
+            }
+            $("editingBtns").hidden = !editingInsurance;
+          }
+        }
+
+        function chooseInsurance(choice) {
+          if (S.insuranceChoice !== choice) {
+            S.insuranceSignature = null;
+            padInsA.setValue(null);
+            padInsB.setValue(null);
+          }
+          S.insuranceChoice = choice;
+          touched(["insuranceChoice", "insuranceSignature"]);
+          renderIns();
+        }
+        function chooseMode(mode) {
+          insuranceMode = mode;
+          touched(["insuranceMode", "insuranceCardPhoto", "insuranceCompany", "policyNumber", "policyExpiry"]);
+          renderIns();
+        }
+        function startCorrectInsurance() {
+          S.insuranceSignature = null;
+          padInsA.setValue(null);
+          padInsB.setValue(null);
+          editingInsurance = true;
+          insuranceMode = "type";
+          touched(["insuranceSignature"]);
+          renderIns();
+        }
+        function finishCorrectInsurance() {
+          editingInsurance = false;
+          clearNote();
+          renderIns();
+          window.scrollTo({ top: 0 });
+        }
+        function removePreloadedInsurance() {
+          S.insurancePreloaded = false;
+          S.insuranceChoice = null;
+          S.insuranceCompany = "";
+          S.policyNumber = "";
+          S.policyExpiry = "";
+          S.insuranceCardPhoto = null;
+          S.insuranceSignature = null;
+          $("insCompany").value = "";
+          $("insPolicy").value = "";
+          $("insExpiry").value = "";
+          clearPhoto("insImg", "insPh", "insBtn", "UPLOAD SCREENSHOT FROM MY PHONE");
+          padInsA.setValue(null);
+          padInsB.setValue(null);
+          editingInsurance = false;
+          insuranceMode = null;
+          missingSet = {};
+          clearNote();
+          applyHighlights();
+          renderIns();
+        }
+
+        $("btnYes").addEventListener("click", function () { chooseInsurance("own"); });
+        $("btnNo").addEventListener("click", function () { chooseInsurance("none"); });
+        $("btnUpload").addEventListener("click", function () { chooseMode("upload"); });
+        $("btnType").addEventListener("click", function () { chooseMode("type"); });
+        $("btnCorrect").addEventListener("click", startCorrectInsurance);
+        $("btnNotMine").addEventListener("click", removePreloadedInsurance);
+        $("btnNotMine2").addEventListener("click", removePreloadedInsurance);
+        $("btnDoneCorrect").addEventListener("click", finishCorrectInsurance);
+
+        /* ---------- Validation ---------- */
+        function missingForPage(p) {
+          var missing = [];
+          if (p === 1) {
+            if (!S.infoConfirmed) missing.push({ key: "confirm", label: "the ✓ box confirming this information is correct" });
+          }
+          if (p === 2) {
+            if (!S.licensePhoto) missing.push({ key: "licensePhoto", label: "the photo of your license" });
+            if (!S.licenseName.trim()) missing.push({ key: "licenseName", label: "the name on your license" });
+            if (!S.licenseNumber.trim()) missing.push({ key: "licenseNumber", label: "your license number, typed in" });
+          }
+          if (p === 3) {
+            if (!S.selfie) missing.push({ key: "selfie", label: "your selfie" });
+          }
+          if (p === 4) {
+            if (S.insurancePreloaded && !editingInsurance) {
+              if (!S.insuranceSignature) missing.push({ key: "insuranceSignature", label: "your signature on this page" });
+            } else {
+              if (!S.insuranceChoice) missing.push({ key: "insuranceChoice", label: "tapping YES or NO above" });
+              if (S.insuranceChoice === "own") {
+                if (!insuranceMode) missing.push({ key: "insuranceMode", label: "choosing UPLOAD PHOTO or TYPE IT below" });
+                if (insuranceMode === "upload" && !S.insuranceCardPhoto) missing.push({ key: "insuranceCardPhoto", label: "uploading a screenshot of your insurance from your phone" });
+                if (insuranceMode === "type") {
+                  if (!S.insuranceCompany.trim()) missing.push({ key: "insuranceCompany", label: "your insurance company" });
+                  if (!S.policyNumber.trim()) missing.push({ key: "policyNumber", label: "your policy number" });
+                  if (!S.policyExpiry) missing.push({ key: "policyExpiry", label: "your policy expiration date" });
+                }
+              }
+              if (S.insuranceChoice === "own" && !S.insuranceSignature) missing.push({ key: "insuranceSignature", label: "your signature on this page" });
+            }
+          }
+          if (p === 5) {
+            if (!S.declineSignature) missing.push({ key: "declineSignature", label: "your signature on this page" });
+          }
+          if (p === 6) {
+            if (!S.rulesAccepted) missing.push({ key: "rulesAccepted", label: "the ✓ box for the rules" });
+            if (!S.rulesInitials.trim()) missing.push({ key: "rulesInitials", label: "your initials in the big box" });
+          }
+          return missing;
+        }
+
+        /* ---------- Navigation ---------- */
+        function showPage(n) {
+          page = n;
+          document.querySelectorAll(".page").forEach(function (el) {
+            el.hidden = Number(el.getAttribute("data-page")) !== n;
+          });
+          $("pageNo").textContent = String(n);
+          var segs = $("progress").children;
+          for (var i = 0; i < segs.length; i++) segs[i].classList.toggle("on", i < n);
+          $("btnBack").hidden = n <= 1;
+          window.scrollTo({ top: 0 });
+        }
+        function setMissing(missing) {
+          missingSet = {};
+          missing.forEach(function (m) { missingSet[m.key] = true; });
+          applyHighlights();
+        }
+        function goNext() {
+          var missing = missingForPage(page);
+          if (missing.length) {
+            setMissing(missing);
+            showNote("You still need: " + missing.map(function (m) { return m.label; }).join(", ") + ".");
+            return;
+          }
+          missingSet = {};
+          applyHighlights();
+          clearNote();
+          showPage(Math.min(page + 1, 7));
+        }
+        function goBack() {
+          missingSet = {};
+          applyHighlights();
+          clearNote();
+          showPage(Math.max(page - 1, 1));
+        }
+        $("btnNext").addEventListener("click", function () {
+          if (page < 7) { goNext(); return; }
+          // Final NEXT: check every earlier page, then cross forward-only.
+          for (var p = 1; p <= 6; p++) {
+            var missing = missingForPage(p);
+            if (missing.length) {
+              showPage(p);
+              setMissing(missing);
+              showNote("One page is not finished yet. You still need: " + missing.map(function (m) { return m.label; }).join(", ") + ".");
+              return;
+            }
+          }
+          if (!S.finalSignature) {
+            setMissing([{ key: "finalSignature", label: "your signature" }]);
+            showNote("Please sign in the box above first — then tap NEXT.");
+            return;
+          }
+          missingSet = {};
+          applyHighlights();
+          clearNote();
+          enterCopyPage();
+        });
+        $("btnBack").addEventListener("click", goBack);
+
+        /* ---------- Forward-only lock + copy page ---------- */
+        function lockForward() {
+          window.history.pushState({ bookletLocked: true }, "");
+          window.addEventListener("popstate", function () {
+            window.history.pushState({ bookletLocked: true }, "");
+          });
+        }
+        function enterCopyPage() {
+          done = true;
+          $("copyPickup").textContent = prettyDate(RENTAL.pickup);
+          $("copyReturn").textContent = prettyDate(RENTAL.ret);
+          $("copyLicense").textContent = S.licenseName + " — " + S.licenseNumber;
+          if (S.insuranceChoice === "own") {
+            $("copyInsurance").textContent = S.insuranceCompany.trim()
+              ? S.insuranceCompany + ", policy " + S.policyNumber + ", expires " + S.policyExpiry
+              : "Insurance screenshot uploaded from the renter's phone — saved with this contract.";
+          } else {
+            $("copyInsurance").textContent = "No insurance on another vehicle — coverage declined and signed on page 5.";
+          }
+          $("copyInitials").textContent = S.rulesInitials.toUpperCase();
+          if (S.licensePhoto) $("copyLicenseImg").src = S.licensePhoto;
+          if (S.selfie) $("copySelfieImg").src = S.selfie;
+          var showInsSig = S.insuranceChoice === "own" && !!S.insuranceSignature;
+          $("copyInsSigFig").hidden = !showInsSig;
+          if (showInsSig) {
+            $("copyInsSigImg").src = S.insuranceSignature;
+            $("copyInsSigCap").textContent = "Signed on page 4 — confirming your insurance: " +
+              (S.insuranceCompany.trim()
+                ? S.insuranceCompany + ", policy " + S.policyNumber + ", expires " + S.policyExpiry
+                : "screenshot uploaded from your phone");
+          }
+          if (S.declineSignature) $("copyDeclineSigImg").src = S.declineSignature;
+          if (S.finalSignature) $("copyFinalSigImg").src = S.finalSignature;
+          $("booklet").hidden = true;
+          $("copyPage").hidden = false;
+          window.scrollTo({ top: 0 });
+          lockForward();
+        }
+        document.querySelectorAll("[data-savecopy]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            $("copyPage").hidden = true;
+            $("donePage").hidden = false;
+            window.scrollTo({ top: 0 });
+          });
+        });
+
+        /* ---------- Capture guards ---------- */
+        document.querySelectorAll(".capture-guard").forEach(function (el) {
+          el.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+        });
+
+        /* ---------- Leaving and coming back starts blank (nothing saved on the phone) ---------- */
+        window.addEventListener("pageshow", function (e) {
+          if (!e.persisted || done) return;
+          S = defaultState();
+          editingInsurance = false;
+          insuranceMode = null;
+          missingSet = {};
+          clearNote();
+          $("infoConfirmed").checked = false;
+          $("rulesAccepted").checked = false;
+          $("licenseName").value = S.licenseName;
+          $("licenseNumber").value = "";
+          $("insCompany").value = S.insuranceCompany;
+          $("insPolicy").value = S.policyNumber;
+          $("insExpiry").value = S.policyExpiry;
+          $("rulesInitials").value = "";
+          clearPhoto("licenseImg", "licensePh", "licenseBtn", "TAKE LICENSE PHOTO");
+          clearPhoto("selfieImg", "selfiePh", "selfieBtn", "TAKE SELFIE");
+          clearPhoto("insImg", "insPh", "insBtn", "UPLOAD SCREENSHOT FROM MY PHONE");
+          [padInsA, padInsB, padDecline, padFinal].forEach(function (p) { p.clear(); p.setHighlight(false); });
+          renderIns();
+          showPage(1);
+        });
+
+        /* ---------- Init ---------- */
+        $("pickupPretty").textContent = prettyDate(RENTAL.pickup);
+        $("returnPretty").textContent = prettyDate(RENTAL.ret);
+        $("insCompany").value = S.insuranceCompany;
+        $("insPolicy").value = S.policyNumber;
+        $("insExpiry").value = S.policyExpiry;
+        $("preCardImg").src = EXAMPLE_CARD_URL;
+        renderIns();
+        showPage(1);
+      })();
+    </script>
+  </body>
+</html>
